@@ -97,6 +97,11 @@ export default function RoutinesTab() {
               Routines
             </Heading>
           </VStack>
+          <TouchableOpacity
+            onPress={() => setShowCreateModal(true)}
+            className='w-11 h-11 rounded-full bg-white/5 items-center justify-center border border-white/10'>
+            <FontAwesome name='plus' size={18} color='white' />
+          </TouchableOpacity>
         </HStack>
 
         <View className='bg-[#F20F0C]/10 rounded-2xl p-4 border mb-6'>
