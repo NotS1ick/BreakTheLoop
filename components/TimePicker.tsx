@@ -17,7 +17,6 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from "react-native";
-import { useAppBlockerStore } from "@/store/useAppBlockerStore";
 
 const ITEM_HEIGHT = 60;
 const CONTAINER_HEIGHT = 180;
@@ -37,7 +36,7 @@ const WheelPicker = ({
 }: WheelPickerProps) => {
   const initialIndex = items.indexOf(initialValue);
   const scrollY = useRef(
-    new Animated.Value(initialIndex >= 0 ? initialIndex * ITEM_HEIGHT : 0)
+    new Animated.Value(initialIndex >= 0 ? initialIndex * ITEM_HEIGHT : 0),
   ).current;
 
   const getItemLayout = useCallback(
@@ -46,7 +45,7 @@ const WheelPicker = ({
       offset: ITEM_HEIGHT * index,
       index,
     }),
-    []
+    [],
   );
 
   const renderItem = useCallback(
@@ -77,20 +76,22 @@ const WheelPicker = ({
             alignItems: "center",
             opacity,
             transform: [{ scale }],
-          }}>
+          }}
+        >
           <Text
             style={{
               color: "white",
               fontFamily: "Ndot",
               fontSize: 24,
               textAlign: "center",
-            }}>
+            }}
+          >
             {item.toString().padStart(2, "0")}
           </Text>
         </Animated.View>
       );
     },
-    [scrollY]
+    [scrollY],
   );
 
   const handleScrollEnd = useCallback(
@@ -101,7 +102,7 @@ const WheelPicker = ({
         onValueChange(items[index]);
       }
     },
-    [items, onValueChange]
+    [items, onValueChange],
   );
 
   return (
@@ -114,13 +115,13 @@ const WheelPicker = ({
         initialScrollIndex={initialIndex >= 0 ? initialIndex : 0}
         showsVerticalScrollIndicator={false}
         snapToInterval={ITEM_HEIGHT}
-        decelerationRate='fast'
+        decelerationRate="fast"
         contentContainerStyle={{
           paddingVertical: (CONTAINER_HEIGHT - ITEM_HEIGHT) / 2,
         }}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: true }
+          { useNativeDriver: true },
         )}
         onMomentumScrollEnd={handleScrollEnd}
         scrollEventThrottle={16}
@@ -132,21 +133,29 @@ const WheelPicker = ({
   );
 };
 
-export default function TimePicker() {
+interface TimePickerProps {
+  value: number; // Value in milliseconds
+  onValueChange: (value: number) => void; // Callback with milliseconds
+  label?: string; // Optional label text
+  buttonClassName?: string; // Custom button styling
+  labelClassName?: string; // Custom label styling
+}
+
+export default function TimePicker({
+  value,
+  onValueChange,
+  label = "Time before the event, to activate the limit",
+  buttonClassName,
+  labelClassName,
+}: TimePickerProps) {
   const [showModal, setShowModal] = useState(false);
-  const blockingBufferMs = useAppBlockerStore(
-    (state) => state.blockingBufferMs
-  );
-  const setBlockingBuffer = useAppBlockerStore(
-    (state) => state.setBlockingBuffer
-  );
 
   const [selectedHour, setSelectedHour] = useState(0);
   const [selectedMinute, setSelectedMinute] = useState(0);
   const [selectedSecond, setSelectedSecond] = useState(0);
 
   useEffect(() => {
-    let totalSeconds = Math.floor(blockingBufferMs / 1000);
+    let totalSeconds = Math.floor(value / 1000);
     const h = Math.floor(totalSeconds / 3600);
     totalSeconds %= 3600;
     const m = Math.floor(totalSeconds / 60);
@@ -155,14 +164,14 @@ export default function TimePicker() {
     setSelectedHour(h);
     setSelectedMinute(m);
     setSelectedSecond(s);
-  }, [blockingBufferMs]);
+  }, [value]);
 
   const hours = Array.from({ length: 24 }, (_, i) => i);
   const minutes = Array.from({ length: 60 }, (_, i) => i);
   const seconds = Array.from({ length: 60 }, (_, i) => i);
 
   const formatTime = () => {
-    let totalSeconds = Math.floor(blockingBufferMs / 1000);
+    let totalSeconds = Math.floor(value / 1000);
     const h = Math.floor(totalSeconds / 3600);
     totalSeconds %= 3600;
     const m = Math.floor(totalSeconds / 60);
@@ -173,15 +182,15 @@ export default function TimePicker() {
       .padStart(2, "0")}`;
   };
 
-  const handleConfirm = async () => {
+  const handleConfirm = () => {
     const totalMs =
       (selectedHour * 3600 + selectedMinute * 60 + selectedSecond) * 1000;
-    await setBlockingBuffer(totalMs);
+    onValueChange(totalMs);
     setShowModal(false);
   };
 
   const handleCancel = () => {
-    let totalSeconds = Math.floor(blockingBufferMs / 1000);
+    let totalSeconds = Math.floor(value / 1000);
     const h = Math.floor(totalSeconds / 3600);
     totalSeconds %= 3600;
     const m = Math.floor(totalSeconds / 60);
@@ -195,17 +204,28 @@ export default function TimePicker() {
 
   return (
     <Box>
-      <Box className='flex-row items-center gap-[8px] justify-center '>
+      <Box className="flex-row items-center gap-[8px] justify-center">
         <TouchableOpacity
           onPress={() => setShowModal(true)}
-          className='bg-[#2C2C2C] px-[20px] py-[10px] rounded-[12px] min-w-[120px] items-center'>
-          <Text className='text-white font-[Ndot] text-[24px]'>
+          className={
+            buttonClassName ||
+            "bg-[#2C2C2C] px-[20px] py-[10px] rounded-[12px] min-w-[120px] items-center"
+          }
+        >
+          <Text className="text-white font-[Ndot] text-[24px]">
             {formatTime()}
           </Text>
         </TouchableOpacity>
-        <Text className='text-white font-[Ndot] text-center text-[14px] w-[180px] leading-[16px]'>
-          Time before the event, to activate the limit
-        </Text>
+        {label && (
+          <Text
+            className={
+              labelClassName ||
+              "text-white font-[Ndot] text-center text-[14px] w-[180px] leading-[16px]"
+            }
+          >
+            {label}
+          </Text>
+        )}
       </Box>
 
       <Modal
@@ -213,18 +233,19 @@ export default function TimePicker() {
         onClose={() => {
           setShowModal(false);
         }}
-        size='md'>
+        size="md"
+      >
         <ModalBackdrop />
-        <ModalContent className='bg-[#161616] border-[#F20F0C] border-[1px] '>
-          <View className='p-4 w-full'>
-            <Box className='flex flex-row w-full justify-around items-center'>
+        <ModalContent className="bg-[#161616] border-[#F20F0C] border-[1px]">
+          <View className="p-4 w-full">
+            <Box className="flex flex-row w-full justify-around items-center">
               <WheelPicker
                 items={hours}
                 onValueChange={setSelectedHour}
                 initialValue={selectedHour}
               />
-              <Box className='flex justify-center items-center h-[150px]'>
-                <Text className='text-white uppercase font-[Ndot] text-[20px]'>
+              <Box className="flex justify-center items-center h-[150px]">
+                <Text className="text-white uppercase font-[Ndot] text-[20px]">
                   h
                 </Text>
               </Box>
@@ -233,8 +254,8 @@ export default function TimePicker() {
                 onValueChange={setSelectedMinute}
                 initialValue={selectedMinute}
               />
-              <Box className='flex justify-center items-center h-[150px]'>
-                <Text className='text-white uppercase font-[Ndot] text-[20px]'>
+              <Box className="flex justify-center items-center h-[150px]">
+                <Text className="text-white uppercase font-[Ndot] text-[20px]">
                   m
                 </Text>
               </Box>
@@ -243,25 +264,27 @@ export default function TimePicker() {
                 onValueChange={setSelectedSecond}
                 initialValue={selectedSecond}
               />
-              <Box className='flex justify-center items-center h-[150px]'>
-                <Text className='text-white uppercase font-[Ndot] text-[20px]'>
+              <Box className="flex justify-center items-center h-[150px]">
+                <Text className="text-white uppercase font-[Ndot] text-[20px]">
                   s
                 </Text>
               </Box>
             </Box>
           </View>
-          <ModalFooter className='flex justify-between w-full gap-[25]'>
+          <ModalFooter className="flex justify-between w-full gap-[25]">
             <Button
-              variant='solid'
-              className='text-white mr-3 bg-[#2C2C2C] px-[15px] py-[5px] w-full max-w-[106px]'
-              onPress={handleCancel}>
-              <ButtonText className='font-[Ndot]'>Cancel</ButtonText>
+              variant="solid"
+              className="text-white mr-3 bg-[#2C2C2C] px-[15px] py-[5px] w-full max-w-[106px]"
+              onPress={handleCancel}
+            >
+              <ButtonText className="font-[Ndot]">Cancel</ButtonText>
             </Button>
             <Button
-              variant='solid'
-              className='text-white bg-[#F20F0C] px-[15px] py-[5px] w-full max-w-[106px]'
-              onPress={handleConfirm}>
-              <ButtonText className='font-[Ndot]'>Confirm</ButtonText>
+              variant="solid"
+              className="text-white bg-[#F20F0C] px-[15px] py-[5px] w-full max-w-[106px]"
+              onPress={handleConfirm}
+            >
+              <ButtonText className="font-[Ndot]">Confirm</ButtonText>
             </Button>
           </ModalFooter>
         </ModalContent>

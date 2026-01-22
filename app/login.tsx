@@ -34,9 +34,9 @@ const Login = () => {
       placement: "top",
       duration: 3000,
       render: ({ id }) => (
-        <Toast action='success' variant='solid'>
-          <ToastTitle className='font-ndot'>Hello, {userData.name}!</ToastTitle>
-          <ToastDescription className='font-ndot'>
+        <Toast action="success" variant="solid">
+          <ToastTitle className="font-ndot">Hello, {userData.name}!</ToastTitle>
+          <ToastDescription className="font-ndot">
             Login successful. Redirecting...
           </ToastDescription>
         </Toast>
@@ -74,7 +74,7 @@ const Login = () => {
           } catch (nativeError) {
             console.warn(
               "[Login] Failed to save token to native:",
-              nativeError
+              nativeError,
             );
           }
         }
@@ -120,12 +120,14 @@ const Login = () => {
           <TouchableOpacity
             style={[styles.signInButton, loading && styles.disabledButton]}
             onPress={handleGoogleSignIn}
-            disabled={loading}>
+            disabled={loading}
+          >
             {loading ? (
-              <ActivityIndicator color='#ffffff' size='small' />
+              <ActivityIndicator color="#ffffff" size="small" />
             ) : (
               <Text
-                className={"font-ndot text-center text-[16px] text-[white]"}>
+                className={"font-ndot text-center text-[16px] text-[white]"}
+              >
                 Login with Google
               </Text>
             )}
@@ -133,7 +135,8 @@ const Login = () => {
           <Text
             className={
               "font-ndot mt-[15] max-w-[250px] text-center text-[11px] text-[white] opacity-60"
-            }>
+            }
+          >
             your data will be used according to the local laws
           </Text>
         </View>

@@ -59,6 +59,15 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <TabBarIcon name='th' color={color} />,
         }}
       />
+      <Tabs.Screen
+        name='tab3'
+        options={{
+          title: "Routines",
+          tabBarIcon: ({ color }) => (
+            <TabBarIcon name='clock-o' color={color} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

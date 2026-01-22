@@ -35,7 +35,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "blocked_apps" || key == "event_blocked_apps") {
             updatePersistentNotification()
-        } else if (key == "blocking_buffer_ms" || key == "blocking_schedule") {
+        } else if (key == "blocking_buffer_ms" || key == "blocking_schedule" || key == "routines") {
             updateBlockingWindows()
         }
     }
@@ -163,10 +163,79 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 return true
             }
             
+            if (isBlockedByRoutine(packageName, now)) {
+                return true
+            }
+            
             return false
         } catch (e: Exception) {
             return false
         }
+    }
+    
+    private fun isBlockedByRoutine(packageName: String, now: Long): Boolean {
+        try {
+            val routinesJson = sharedPreferences.getString("routines", "[]") ?: "[]"
+            val routinesArray = org.json.JSONArray(routinesJson)
+            
+            val blockedApps = sharedPreferences.getStringSet("blocked_apps", mutableSetOf()) ?: mutableSetOf()
+            
+            if (!blockedApps.contains(packageName)) {
+                return false
+            }
+            
+            val calendar = java.util.Calendar.getInstance()
+            calendar.timeInMillis = now
+            val currentDayOfWeek = calendar.get(java.util.Calendar.DAY_OF_WEEK) - 1 // 0 = Sunday
+            val currentHour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
+            val currentMinute = calendar.get(java.util.Calendar.MINUTE)
+            val currentTimeMinutes = currentHour * 60 + currentMinute
+            
+            for (i in 0 until routinesArray.length()) {
+                val routine = routinesArray.optJSONObject(i) ?: continue
+                
+                val enabled = routine.optBoolean("enabled", false)
+                if (!enabled) continue
+                
+                val daysOfWeek = routine.optJSONArray("daysOfWeek")
+                if (daysOfWeek == null) continue
+                
+                var dayMatches = false
+                for (j in 0 until daysOfWeek.length()) {
+                    if (daysOfWeek.optInt(j) == currentDayOfWeek) {
+                        dayMatches = true
+                        break
+                    }
+                }
+                if (!dayMatches) continue
+                
+                val startTime = routine.optString("startTime", "")
+                val endTime = routine.optString("endTime", "")
+                
+                if (startTime.isEmpty() || endTime.isEmpty()) continue
+                
+                val startParts = startTime.split(":")
+                val endParts = endTime.split(":")
+                
+                if (startParts.size != 2 || endParts.size != 2) continue
+                
+                val startMinutes = startParts[0].toIntOrNull()?.times(60)?.plus(startParts[1].toIntOrNull() ?: 0) ?: continue
+                val endMinutes = endParts[0].toIntOrNull()?.times(60)?.plus(endParts[1].toIntOrNull() ?: 0) ?: continue
+                
+                val timeMatches = if (startMinutes <= endMinutes) {
+                    currentTimeMinutes >= startMinutes && currentTimeMinutes < endMinutes
+                } else {
+                    currentTimeMinutes >= startMinutes || currentTimeMinutes < endMinutes
+                }
+                
+                if (timeMatches) {
+                    return true
+                }
+            }
+        } catch (e: Exception) {
+            // Ignore
+        }
+        return false
     }
 
     private fun isBufferTime(now: Long, bufferMs: Long): Boolean {

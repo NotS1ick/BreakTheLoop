@@ -669,4 +669,32 @@ class AppBlockerModule(reactContext: ReactApplicationContext) : ReactContextBase
             promise.reject("ERROR", e.message)
         }
     }
+
+    @ReactMethod
+    fun setRoutines(routinesJson: String, promise: Promise) {
+        try {
+            sharedPreferences.edit()
+                .putString("routines", routinesJson)
+                .apply()
+
+            val intent = Intent("com.nots1ick.BreakTheLoop.UPDATE_BLOCKED_APPS")
+            intent.setPackage(context.packageName)
+            context.sendBroadcast(intent)
+            
+            promise.resolve(true)
+        } catch (e: Exception) {
+            android.util.Log.e("AppBlockerModule", "Error setting routines", e)
+            promise.reject("ERROR", e.message)
+        }
+    }
+
+    @ReactMethod
+    fun getRoutines(promise: Promise) {
+        try {
+            val routinesJson = sharedPreferences.getString("routines", "[]") ?: "[]"
+            promise.resolve(routinesJson)
+        } catch (e: Exception) {
+            promise.reject("ERROR", e.message)
+        }
+    }
 }

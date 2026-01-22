@@ -61,14 +61,14 @@ export const useAppBlockerStore = create<AppBlockerState>()(
           let notificationPermission = true;
           if (Platform.OS === "android" && Platform.Version >= 33) {
             notificationPermission = await PermissionsAndroid.check(
-              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
+              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
             );
           }
 
           let calendarPermission = calendar;
           if (Platform.OS === "android" && !calendarPermission) {
             calendarPermission = await PermissionsAndroid.check(
-              PermissionsAndroid.PERMISSIONS.READ_CALENDAR
+              PermissionsAndroid.PERMISSIONS.READ_CALENDAR,
             );
           }
 
@@ -120,7 +120,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
             cachedAppList: state.cachedAppList.map((a) =>
               a.packageName === app.packageName
                 ? { ...a, isBlocked: newIsBlocked }
-                : a
+                : a,
             ),
             isToggling: { ...state.isToggling, [app.packageName]: false },
           }));
@@ -168,7 +168,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
             cachedAppList: state.cachedAppList.map((a) =>
               a.packageName === app.packageName
                 ? { ...a, isBlockedDuringEvent: newIsBlockedDuringEvent }
-                : a
+                : a,
             ),
             isToggling: { ...state.isToggling, [app.packageName]: false },
           }));
@@ -189,7 +189,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
         if (Platform.OS === "android" && Platform.Version >= 33) {
           try {
             const result = await PermissionsAndroid.request(
-              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
+              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
             );
             set({
               hasNotificationPermission:
@@ -201,7 +201,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
         if (Platform.OS === "android") {
           try {
             const result = await PermissionsAndroid.request(
-              PermissionsAndroid.PERMISSIONS.READ_CALENDAR
+              PermissionsAndroid.PERMISSIONS.READ_CALENDAR,
             );
             set({
               hasCalendarPermission:
@@ -223,7 +223,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
         if (Platform.OS === "android" && Platform.Version >= 33) {
           try {
             const result = await PermissionsAndroid.request(
-              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
+              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
             );
             set({
               hasNotificationPermission:
@@ -256,7 +256,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
                 const isTogglingApp = get().isToggling[app.packageName];
                 if (isTogglingApp) {
                   const currentApp = get().apps.find(
-                    (a) => a.packageName === app.packageName
+                    (a) => a.packageName === app.packageName,
                   );
                   if (currentApp) {
                     return currentApp;
@@ -265,10 +265,10 @@ export const useAppBlockerStore = create<AppBlockerState>()(
 
                 const isBlocked = blockedPackages.includes(app.packageName);
                 const isBlockedDuringEvent = eventBlockedPackages.includes(
-                  app.packageName
+                  app.packageName,
                 );
                 const todayUsage = await AppBlockerService.getTodayAppUsage(
-                  app.packageName
+                  app.packageName,
                 );
 
                 return {
@@ -277,7 +277,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
                   isBlockedDuringEvent,
                   todayUsage,
                 };
-              })
+              }),
             );
 
             appsWithState.sort((a, b) => {
@@ -309,7 +309,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
               const isTogglingApp = get().isToggling[app.packageName];
               if (isTogglingApp) {
                 const currentApp = get().apps.find(
-                  (a) => a.packageName === app.packageName
+                  (a) => a.packageName === app.packageName,
                 );
                 if (currentApp) {
                   return currentApp;
@@ -318,10 +318,10 @@ export const useAppBlockerStore = create<AppBlockerState>()(
 
               const isBlocked = blockedPackages.includes(app.packageName);
               const isBlockedDuringEvent = eventBlockedPackages.includes(
-                app.packageName
+                app.packageName,
               );
               const todayUsage = await AppBlockerService.getTodayAppUsage(
-                app.packageName
+                app.packageName,
               );
 
               return {
@@ -330,7 +330,7 @@ export const useAppBlockerStore = create<AppBlockerState>()(
                 isBlockedDuringEvent,
                 todayUsage,
               };
-            })
+            }),
           );
 
           appsData.sort((a, b) => {
@@ -382,6 +382,6 @@ export const useAppBlockerStore = create<AppBlockerState>()(
         blockingBufferMs: state.blockingBufferMs,
         screenTimeGoalHours: state.screenTimeGoalHours,
       }),
-    }
-  )
+    },
+  ),
 );

@@ -51,7 +51,7 @@ function RootLayoutNav() {
 
       if (!isValid && isAuthenticated) {
         console.log(
-          "Session invalid, clearing user data and redirecting to login"
+          "Session invalid, clearing user data and redirecting to login",
         );
         clearUserData();
         router.replace("/login");
@@ -79,7 +79,7 @@ function RootLayoutNav() {
       }, 1000);
     } else {
       console.log(
-        "[Layout] User not authenticated - stopping background service"
+        "[Layout] User not authenticated - stopping background service",
       );
       BackgroundSyncService.stop();
     }
@@ -118,12 +118,12 @@ function RootLayoutNav() {
   }, []);
 
   return (
-    <GluestackUIProvider mode='light'>
+    <GluestackUIProvider mode="light">
       <ThemeProvider value={DefaultTheme}>
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen
-            name='settings'
+            name="settings"
             options={{
               headerShown: true,
               title: "Settings",
@@ -133,8 +133,8 @@ function RootLayoutNav() {
               headerShadowVisible: false,
             }}
           />
-          <Stack.Screen name='login' options={{ headerShown: false }} />
-          <Stack.Screen name='+not-found' options={{ title: "Oops!" }} />
+          <Stack.Screen name="login" options={{ headerShown: false }} />
+          <Stack.Screen name="+not-found" options={{ title: "Oops!" }} />
         </Stack>
       </ThemeProvider>
     </GluestackUIProvider>

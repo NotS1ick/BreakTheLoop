@@ -28,6 +28,7 @@ import {
 export default function Settings() {
   const toast = useToast();
   const { screenTimeGoalHours, setScreenTimeGoal } = useAppBlockerStore();
+  const { blockingBufferMs, setBlockingBuffer } = useAppBlockerStore();
   const [localGoal, setLocalGoal] = React.useState(screenTimeGoalHours);
 
   React.useEffect(() => {
@@ -42,9 +43,9 @@ export default function Settings() {
       placement: "top",
       duration: 3000,
       render: ({ id }) => (
-        <Toast action='success' variant='solid'>
-          <ToastTitle className='font-ndot'>Logged out!</ToastTitle>
-          <ToastDescription className='font-ndot'>
+        <Toast action="success" variant="solid">
+          <ToastTitle className="font-ndot">Logged out!</ToastTitle>
+          <ToastDescription className="font-ndot">
             Logout was successful.
           </ToastDescription>
         </Toast>
@@ -92,40 +93,43 @@ export default function Settings() {
   };
 
   return (
-    <View className='flex-1 bg-[#0a0a0a]'>
+    <View className="flex-1 bg-[#0a0a0a]">
       <ScrollView
-        className='flex-1'
+        className="flex-1"
         contentContainerStyle={{
           paddingBottom: 120,
           paddingTop: 64,
           paddingHorizontal: 24,
         }}
-        showsVerticalScrollIndicator={false}>
-        <View className='bg-white/5 rounded-3xl p-5 border border-white/10 mb-5'>
-          <Text className='text-white/60 text-sm mb-4 font-ndot'>
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="bg-white/5 rounded-3xl p-5 border border-white/10 mb-5">
+          <Text className="text-white/60 text-sm mb-4 font-ndot">
             Daily Screen Time Goal
           </Text>
 
-          <HStack className='justify-center items-center gap-6 mb-6'>
+          <HStack className="justify-center items-center gap-6 mb-6">
             <Pressable
               onPress={decrementGoal}
-              className='w-12 h-12 rounded-full bg-white/10 items-center justify-center active:bg-white/20'>
-              <FontAwesome name='minus' size={16} color='#fff' />
+              className="w-12 h-12 rounded-full bg-white/10 items-center justify-center active:bg-white/20"
+            >
+              <FontAwesome name="minus" size={16} color="#fff" />
             </Pressable>
 
-            <VStack className='items-center'>
-              <Text className='text-white text-5xl font-ndot'>{localGoal}</Text>
-              <Text className='text-white/50 text-sm font-ndot'>hours</Text>
+            <VStack className="items-center">
+              <Text className="text-white text-5xl font-ndot">{localGoal}</Text>
+              <Text className="text-white/50 text-sm font-ndot">hours</Text>
             </VStack>
 
             <Pressable
               onPress={incrementGoal}
-              className='w-12 h-12 rounded-full bg-white/10 items-center justify-center active:bg-white/20'>
-              <FontAwesome name='plus' size={16} color='#fff' />
+              className="w-12 h-12 rounded-full bg-white/10 items-center justify-center active:bg-white/20"
+            >
+              <FontAwesome name="plus" size={16} color="#fff" />
             </Pressable>
           </HStack>
 
-          <View className='px-2'>
+          <View className="px-2">
             <Slider
               value={localGoal}
               minValue={1}
@@ -133,38 +137,44 @@ export default function Settings() {
               step={1}
               onChange={handleGoalChange}
               onChangeEnd={handleGoalChangeEnd}
-              size='md'>
-              <SliderTrack className='bg-white/10 h-2 rounded-full'>
+              size="md"
+            >
+              <SliderTrack className="bg-white/10 h-2 rounded-full">
                 <SliderFilledTrack
-                  className='bg-gradient-to-r from-pink-500 to-purple-500 rounded-full'
+                  className="bg-gradient-to-r from-pink-500 to-purple-500 rounded-full"
                   style={{ backgroundColor: "#8B5CF6" }}
                 />
               </SliderTrack>
-              <SliderThumb className='bg-white w-6 h-6 rounded-full shadow-lg' />
+              <SliderThumb className="bg-white w-6 h-6 rounded-full shadow-lg" />
             </Slider>
-            <HStack className='justify-between mt-2'>
-              <Text className='text-white/40 text-xs font-ndot'>1h</Text>
-              <Text className='text-white/40 text-xs font-ndot'>12h</Text>
+            <HStack className="justify-between mt-2">
+              <Text className="text-white/40 text-xs font-ndot">1h</Text>
+              <Text className="text-white/40 text-xs font-ndot">12h</Text>
             </HStack>
           </View>
         </View>
 
-        <View className='bg-white/5 rounded-3xl p-5 border border-white/10 mb-5 '>
-          <Text className='text-white/60 text-sm mb-4 font-ndot'>
+        <View className="bg-white/5 rounded-3xl p-5 border border-white/10 mb-5 ">
+          <Text className="text-white/60 text-sm mb-4 font-ndot">
             Pre-Event Blocking Buffer
           </Text>
-          <Box className='flex items-center justify-center w-full '>
-            <TimePicker />
+          <Box className="flex items-center justify-center w-full ">
+            <TimePicker
+              value={blockingBufferMs}
+              onValueChange={(ms) => setBlockingBuffer(ms)}
+              label="Time before the event, to activate the limit"
+            />
           </Box>
         </View>
       </ScrollView>
 
-      <View className='absolute bottom-12 left-0 right-0 items-center'>
+      <View className="absolute bottom-12 left-0 right-0 items-center">
         <Button
           onPress={handleLogout}
-          variant='solid'
-          className='text-white bg-red-600 rounded-2xl items-center px-8 py-3 h-12'>
-          <ButtonText className='font-ndot text-base'>Logout</ButtonText>
+          variant="solid"
+          className="text-white bg-red-600 rounded-2xl items-center px-8 py-3 h-12"
+        >
+          <ButtonText className="font-ndot text-base">Logout</ButtonText>
         </Button>
       </View>
     </View>

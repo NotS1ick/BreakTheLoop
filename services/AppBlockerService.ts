@@ -117,7 +117,7 @@ class AppBlockerService {
 
   async getAppUsageStats(
     startTime: number,
-    endTime: number
+    endTime: number,
   ): Promise<AppUsageStats[]> {
     if (Platform.OS !== "android" || !AppBlocker) {
       return [];
@@ -139,7 +139,7 @@ class AppBlockerService {
       0,
       0,
       0,
-      0
+      0,
     );
     return this.getAppUsageStats(startOfDay.getTime(), now.getTime());
   }
@@ -264,7 +264,7 @@ class AppBlockerService {
         apps.map(async (app) => {
           const isBlocked = blockedPackages.includes(app.packageName);
           const isBlockedDuringEvent = eventBlockedPackages.includes(
-            app.packageName
+            app.packageName,
           );
           const todayUsage = await this.getTodayAppUsage(app.packageName);
 
@@ -274,7 +274,7 @@ class AppBlockerService {
             isBlockedDuringEvent,
             todayUsage,
           } as BlockedAppInfo;
-        })
+        }),
       );
 
       return appsWithInfo;
@@ -291,7 +291,7 @@ class AppBlockerService {
 
     const subscription = this.eventEmitter.addListener(
       "onBlockedAppsChanged",
-      callback
+      callback,
     );
     return () => subscription.remove();
   }
@@ -356,6 +356,42 @@ class AppBlockerService {
       return false;
     }
   }
+
+  async setRoutines(routines: Routine[]): Promise<boolean> {
+    if (Platform.OS !== "android" || !AppBlocker) {
+      return false;
+    }
+    try {
+      const routinesJson = JSON.stringify(routines);
+      return await AppBlocker.setRoutines(routinesJson);
+    } catch (error) {
+      console.error("Error setting routines:", error);
+      return false;
+    }
+  }
+
+  async getRoutines(): Promise<Routine[]> {
+    if (Platform.OS !== "android" || !AppBlocker) {
+      return [];
+    }
+    try {
+      const routinesJson = await AppBlocker.getRoutines();
+      return JSON.parse(routinesJson);
+    } catch (error) {
+      console.error("Error getting routines:", error);
+      return [];
+    }
+  }
+}
+
+export interface Routine {
+  id: string;
+  name: string;
+  enabled: boolean;
+  startTime: string;
+  endTime: string;
+  daysOfWeek: number[];
+  blockedApps: string[];
 }
 
 export default new AppBlockerService();

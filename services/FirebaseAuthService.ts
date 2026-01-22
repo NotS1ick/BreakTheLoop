@@ -29,7 +29,7 @@ export class FirebaseAuthService {
       try {
         if (getApps().length === 0) {
           console.error(
-            "Firebase not auto-initialized. Check google-services.json placement."
+            "Firebase not auto-initialized. Check google-services.json placement.",
           );
           throw new Error("Firebase initialization failed");
         }
@@ -37,7 +37,8 @@ export class FirebaseAuthService {
         console.log("Firebase app initialized:", getApp().name);
 
         GoogleSignin.configure({
-          webClientId: "YOUR_WEB_CLIENT_ID", // token
+          webClientId:
+            "321853987880-rtguf4p8ebjf7ceetke2851bnh68sohq.apps.googleusercontent.com",
           scopes: [
             "https://www.googleapis.com/auth/calendar.readonly",
             "https://www.googleapis.com/auth/calendar.events.readonly",
@@ -79,7 +80,7 @@ export class FirebaseAuthService {
       }
 
       const googleCredential = GoogleAuthProvider.credential(
-        signInResult.data.idToken
+        signInResult.data.idToken,
       );
 
       if (!googleCredential) {
@@ -89,7 +90,7 @@ export class FirebaseAuthService {
       console.log("Signing in to Firebase...");
       const userCredential = await signInWithCredential(
         getAuth(),
-        googleCredential
+        googleCredential,
       );
 
       if (!userCredential?.user) {
@@ -190,7 +191,7 @@ export class FirebaseAuthService {
       } catch (tokenError) {
         console.warn(
           "Could not get fresh token, trying stored data:",
-          tokenError
+          tokenError,
         );
         const storedData = await AsyncStorage.getItem("userData");
         const userData = storedData ? JSON.parse(storedData) : null;
@@ -248,8 +249,8 @@ export class FirebaseAuthService {
       if (age < this.TOKEN_CACHE_DURATION) {
         console.log(
           `[FirebaseAuthService] Using cached token (age: ${Math.round(
-            age / 1000
-          )}s)`
+            age / 1000,
+          )}s)`,
         );
         return this.cachedAccessToken;
       }
@@ -266,13 +267,13 @@ export class FirebaseAuthService {
   private static async withTimeout<T>(
     promise: Promise<T>,
     ms: number,
-    label: string
+    label: string,
   ): Promise<T> {
     const timeout = new Promise<T>((_, reject) =>
       setTimeout(
         () => reject(new Error(`${label} timed out after ${ms}ms`)),
-        ms
-      )
+        ms,
+      ),
     );
     return Promise.race([promise, timeout]);
   }
@@ -295,19 +296,19 @@ export class FirebaseAuthService {
 
       if (!userInfo) {
         console.log(
-          "[FirebaseAuthService] No Google user found, attempting silent sign-in..."
+          "[FirebaseAuthService] No Google user found, attempting silent sign-in...",
         );
         try {
           const response = await this.withTimeout(
             GoogleSignin.signInSilently(),
             15000,
-            "GoogleSignin.signInSilently"
+            "GoogleSignin.signInSilently",
           );
           userInfo = response ? response.data : null;
         } catch (silentError) {
           console.warn(
             "[FirebaseAuthService] Silent sign-in failed:",
-            silentError
+            silentError,
           );
         }
       }
@@ -320,13 +321,13 @@ export class FirebaseAuthService {
         const tokens = await this.withTimeout(
           this.getTokensSafe(),
           15000,
-          "GoogleSignin.getTokens"
+          "GoogleSignin.getTokens",
         );
         return tokens.accessToken;
       } catch (tokenError: any) {
         console.warn(
           "[FirebaseAuthService] getTokens failed, checking cache...",
-          tokenError.message
+          tokenError.message,
         );
         if (this.cachedAccessToken) {
           console.log("[FirebaseAuthService] Using cached token as fallback");
@@ -337,7 +338,7 @@ export class FirebaseAuthService {
     } catch (error: any) {
       console.error(
         "[FirebaseAuthService] Error retrieving access token:",
-        error
+        error,
       );
       throw new Error("Error retrieving access token: " + error.message);
     }
@@ -353,12 +354,12 @@ export class FirebaseAuthService {
           await this.withTimeout(
             getIdToken(firebaseUser, true),
             15000,
-            "getIdToken"
+            "getIdToken",
           );
         } catch (e) {
           console.warn(
             "[FirebaseAuthService] Firebase token refresh failed:",
-            e
+            e,
           );
         }
       }
@@ -367,19 +368,19 @@ export class FirebaseAuthService {
 
       if (!googleUser) {
         console.log(
-          "[FirebaseAuthService] No Google user found, attempting silent sign-in..."
+          "[FirebaseAuthService] No Google user found, attempting silent sign-in...",
         );
         try {
           const response = await this.withTimeout(
             GoogleSignin.signInSilently(),
             15000,
-            "GoogleSignin.signInSilently"
+            "GoogleSignin.signInSilently",
           );
           googleUser = response ? response.data : null;
         } catch (silentError) {
           console.warn(
             "[FirebaseAuthService] Silent sign-in failed:",
-            silentError
+            silentError,
           );
         }
       }
@@ -387,7 +388,7 @@ export class FirebaseAuthService {
       if (!googleUser) {
         if (this.cachedAccessToken) {
           console.log(
-            "[FirebaseAuthService] No Google user, using cached token"
+            "[FirebaseAuthService] No Google user, using cached token",
           );
           return this.cachedAccessToken;
         }
@@ -398,16 +399,16 @@ export class FirebaseAuthService {
         const tokens = await this.withTimeout(
           this.getTokensSafe(),
           15000,
-          "GoogleSignin.getTokens"
+          "GoogleSignin.getTokens",
         );
         console.log(
-          "[FirebaseAuthService] Google tokens refreshed successfully"
+          "[FirebaseAuthService] Google tokens refreshed successfully",
         );
         return tokens.accessToken;
       } catch (tokenError: any) {
         console.warn(
           "[FirebaseAuthService] getTokens failed in refresh, checking cache...",
-          tokenError.message
+          tokenError.message,
         );
         if (this.cachedAccessToken) {
           console.log("[FirebaseAuthService] Using cached token as fallback");
@@ -418,11 +419,11 @@ export class FirebaseAuthService {
     } catch (error: any) {
       console.error(
         "[FirebaseAuthService] Error refreshing access token:",
-        error
+        error,
       );
       if (this.cachedAccessToken) {
         console.log(
-          "[FirebaseAuthService] Returning cached token after refresh error"
+          "[FirebaseAuthService] Returning cached token after refresh error",
         );
         return this.cachedAccessToken;
       }
