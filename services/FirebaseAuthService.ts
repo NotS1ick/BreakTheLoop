@@ -38,7 +38,7 @@ export class FirebaseAuthService {
 
         GoogleSignin.configure({
           webClientId:
-            "321853987880-rtguf4p8ebjf7ceetke2851bnh68sohq.apps.googleusercontent.com",
+            "Your Token",
           scopes: [
             "https://www.googleapis.com/auth/calendar.readonly",
             "https://www.googleapis.com/auth/calendar.events.readonly",
